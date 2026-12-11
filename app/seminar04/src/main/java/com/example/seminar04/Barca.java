@@ -2,11 +2,14 @@ package com.example.seminar04;
 
 import android.os.Parcel;
 import android.os.Parcelable;
+import androidx.room.Entity;
+import androidx.room.Ignore;
+import androidx.room.PrimaryKey;
 
-import java.io.Serializable;
-
+@Entity(tableName = "barci")
 public class Barca implements Parcelable {
-
+    @PrimaryKey(autoGenerate = true)
+ long id;
     int nrLocuri;
     String culoare;
     boolean areMotor;
@@ -20,8 +23,9 @@ public class Barca implements Parcelable {
         this.marca = marca;
         this.areVeste = areVeste;
     }
-
+    @Ignore
     protected Barca(Parcel in) {
+        id = in.readLong();
         nrLocuri = in.readInt();
         culoare = in.readString();
         areMotor = in.readByte() != 0;
@@ -31,6 +35,7 @@ public class Barca implements Parcelable {
 
     @Override
     public void writeToParcel(Parcel dest, int flags) {
+        dest.writeLong(id);
         dest.writeInt(nrLocuri);
         dest.writeString(culoare);
         dest.writeByte((byte) (areMotor ? 1 : 0));
@@ -54,7 +59,13 @@ public class Barca implements Parcelable {
             return new Barca[size];
         }
     };
+    public long getId() {
+                return id;
+           }
 
+           public void setId(long id) {
+                this.id = id;
+            }
     public int getNrLocuri() {
         return nrLocuri;
     }

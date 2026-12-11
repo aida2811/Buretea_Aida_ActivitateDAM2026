@@ -23,7 +23,7 @@
         <activity android:name=".ListActivity" android:exported="false" />
         <activity android:name=".ImaginiActivity" android:exported="false" />
         <activity android:name=".WebViewActivity" android:exported="false" />
-
+        <activity android:name=".WeatherActivity" android:exported="false" />
     </application>
 
 </manifest>

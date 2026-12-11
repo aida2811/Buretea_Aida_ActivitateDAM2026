@@ -39,6 +39,13 @@
             android:layout_marginTop="12dp"
             android:text="Galerie Imagini Web" />
 
+        <Button
+            android:id="@+id/btn_vreme"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="Vremea" />
+
         <TextView
             android:id="@+id/barca_tv"
             android:layout_width="wrap_content"

@@ -2,10 +2,12 @@ package com.example.seminar04;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.View;
 import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.EditText;
+import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
@@ -24,12 +26,13 @@ public class AddActivity extends AppCompatActivity {
     private Button add_btn;
 
     private int pozitieEditare = -1;
+    private long idEditare = 0;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
-        setContentView(R.layout.activity_add_styled); // Sau activity_add în funcție de fișierul folosit
+        setContentView(R.layout.activity_add_styled);
 
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
@@ -50,6 +53,7 @@ public class AddActivity extends AppCompatActivity {
             pozitieEditare = intent.getIntExtra("pozitie", -1);
 
             if (barca != null) {
+                idEditare = barca.getId();
 
                 locuri_et.setText(String.valueOf(barca.getNrLocuri()));
                 culoare_et.setText(barca.getCuloare());
@@ -77,12 +81,39 @@ public class AddActivity extends AppCompatActivity {
             nrLocuri = 0;
         }
 
-        Barca barca = new Barca(nrLocuri, culoare, areMotor, marca, areVeste);
+        final Barca barca = new Barca(nrLocuri, culoare, areMotor, marca, areVeste);
 
+        if (pozitieEditare != -1) {
+
+            barca.setId(idEditare);
+            trimiteRezultat(barca);
+            return;
+        }
+    add_btn.setEnabled(false);
+        AppDatabase.executor.execute(() -> {
+            try {
+                long id = AppDatabase.getInstance(getApplicationContext()).barcaDao().insert(barca);
+                barca.setId(id);
+
+                runOnUiThread(() -> {
+                    Toast.makeText(AddActivity.this, "Salvat în BD cu id " + id, Toast.LENGTH_SHORT).show();
+                    trimiteRezultat(barca);
+                });
+            } catch (Exception e) {
+
+                Log.e("ROOM", "Eroare la inserare", e);
+                runOnUiThread(() -> {
+                    add_btn.setEnabled(true);
+                    Toast.makeText(AddActivity.this, "Eroare BD: " + e, Toast.LENGTH_LONG).show();
+                });
+            }
+        });
+    }
+
+    private void trimiteRezultat(Barca barca) {
         Intent it = new Intent();
         it.putExtra("barca", barca);
         it.putExtra("pozitie", pozitieEditare);
-
         setResult(RESULT_OK, it);
         finish();
     }
